@@ -133,7 +133,7 @@ function render(){
     h+='<div class="barwrap"><span>週</span>'+bar(s.wk,m.weeklyGoal,m.color,s.wk>=m.weeklyGoal)+'<span class="num">'+s.wk+" / "+m.weeklyGoal+"</span></div>";
     h+='<div class="barwrap"><span>月</span>'+bar(s.mo,m.weeklyGoal*4,m.color,s.mo>=m.weeklyGoal*4)+'<span class="num">'+s.mo+" / "+(m.weeklyGoal*4)+"</span></div>";
     if(m.id==="yanxin"){var ds=drinkStats(m.id);
-      h+='<div class="barwrap"><span>🚫🍺</span>'+bar(Math.min(ds.sober,1),1,"#22c55e",ds.sober>=1)+'<span class="num">'+ds.sober+" / 1 天</span></div>";
+      h+='<div class="barwrap"><span>🚫🍺</span>'+bar(Math.min(ds.sober,1),1,"#22c55e",ds.sober>=1)+'<span class="num">本週 '+ds.sober+" / 1 天</span></div>";
     }
     h+="</div>";
   });
