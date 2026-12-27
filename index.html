@@ -138,7 +138,7 @@ function render(){
     h+="</div>";
   });
   (D.tasks||[]).forEach(function(t){
-    h+='<div class="task"><h3>🎁 隱藏任務出現！</h3><p style="margin:8px 0"><b>'+esc(t.title)+"</b><br>"+esc(t.desc)+'</p><p>獎勵 '+esc(t.points)+" 分 · 截止 "+esc(String(t.deadline).slice(0,10))+"<br>五個人同一個任務，各自完成各自領分！</p></div>";
+    h+='<div class="task"><h3>🎁 任務出現！</h3><p style="margin:8px 0"><b>'+esc(t.title)+"</b><br>"+esc(t.desc)+'</p><p>獎勵 '+esc(t.points)+" 分 · 截止 "+esc(String(t.deadline).slice(0,10))+"<br>五個人同一個任務，各自完成各自領分！</p></div>";
   });
   var rank=rows.slice().sort(function(a,b){return b.s.pts-a.s.pts;});
   h+="<h2>"+(now.getMonth()+1)+" 月積分排行榜</h2>";
