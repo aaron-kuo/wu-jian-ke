@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五賤客運動社群</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1220;color:#e8eef7;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:14px 14px 40px;max-width:640px;margin:auto}
+h1{font-size:22px;text-align:center;margin:6px 0 2px}
+.sub{text-align:center;color:#8fa3bd;font-size:13px;margin-bottom:10px}
+.trash{display:flex;gap:8px;align-items:center;background:#131e33;border:1px solid #22334f;border-radius:12px;padding:8px 10px;font-size:13px}
+.trash b{background:#f59e0b;color:#111;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.trash span{flex:1;line-height:1.45}
+button{background:#1c2c47;color:#dbe7f5;border:1px solid #2e4468;border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer}
+button:active{background:#28406a}
+.card{background:#111b2e;border:1px solid #1f3050;border-radius:16px;padding:10px 12px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b1220;font-size:18px;flex:none}
+.name{font-weight:800;font-size:17px;cursor:pointer}
+.rank{color:#fbbf24;font-weight:800}
+.badge{background:#22c55e;color:#06280f;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px}
+.bubble{flex:1;background:#0d1626;border:1px solid #22334f;border-radius:12px;padding:5px 10px;font-size:12.5px;color:#b9c9de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.barwrap{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:#8fa3bd}
+.bar{flex:1;height:14px;background:#0d1626;border-radius:7px;overflow:hidden;display:flex;gap:2px}
+.seg{flex:1;background:#1a2942;border-radius:3px}
+.seg.on{background:var(--c)}
+.seg.done{background:#22c55e}
+.num{font-weight:800;color:#e8eef7;min-width:44px;text-align:right}
+h2{font-size:17px;margin:22px 0 4px}
+.act{display:flex;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid #1a2942;font-size:14px}
+.act small{color:#8fa3bd}
+.act .sp{flex:1}
+.void{opacity:.45;text-decoration:line-through}
+.warn{color:#fbbf24;font-size:12px}
+.msg{padding:8px 2px;border-bottom:1px solid #1a2942;font-size:14px}
+.msg small{color:#8fa3bd}
+select,input,textarea{background:#0d1626;color:#e8eef7;border:1px solid #2e4468;border-radius:10px;padding:9px;font-size:15px;width:100%}
+.form{display:grid;gap:8px;margin-top:10px}
+.task{border:2px solid #f59e0b;background:linear-gradient(135deg,#2a1e05,#131e33);border-radius:16px;padding:14px;margin-top:14px;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+.task h3{color:#fbbf24;font-size:18px}
+.hidden{display:none}
+.err{text-align:center;padding:40px 0;color:#f87171}
+a{color:#38bdf8}
+.profile-head{text-align:center;padding:10px 0}
+</style></head><body>
+<div id="app"><p class="sub">載入中…</p></div>
+<script>
+var API="https://script.google.com/macros/s/AKfycbxvX-RgsMvUiv3Plmmry2N9P1kfCxz3zMJPv_wMpizchvaqJ72KWxL7MC8_5XD8AAtj/exec";
+var D=null,identity={id:"",pin:""},trashIdx=0;
+var TRASH=["不用拚配速，不用拚距離，有動就是贏。","沙發不會跑，鞋子在等你。","今天偷懶，明天進度條會出賣你。","別人已經動了，你還在看這句話。","20 分鐘而已，滑手機都不只。","達標的人請低調，掛零的人請起床。","汗水是脂肪的眼淚，哭給我看。","週日結算不等人，現在還來得及。","運動不會背叛你，藉口會。","五賤客，賤的是嘴，動的是腿。","下雨是天氣，偷懶是選擇。","你的進度條比你的藉口誠實。"];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function load(){
+  var cb="cb"+Date.now();
+  window[cb]=function(data){D=data;render();};
+  var s=document.createElement("script");
+  s.src=API+"?callback="+cb;
+  s.onerror=function(){document.getElementById("app").innerHTML='<div class="err">載入失敗<br><br><button onclick="location.reload()">重試</button></div>';};
+  document.body.appendChild(s);
+}
+function post(body,ok){
+  fetch(API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)})
+  .then(function(r){return r.text();}).then(ok)
+  .catch(function(){alert("送出失敗，網路問題");});
+}
+function actKey(a){return a.memberId+"|"+a.date+"|"+a.type+"|"+a.minutes;}
+function reportCount(a){
+  var set={};
+  (D.reports||[]).forEach(function(r){if(r.activityKey===actKey(a))set[r.reporterId]=1;});
+  return Object.keys(set).length;
+}
+function counted(){
+  var out=[];
+  D.activities.slice().sort(function(x,y){return x.date<y.date?-1:1;}).forEach(function(a){
+    if(+a.minutes<20)return;
+    if(reportCount(a)>=3)return;
+    var dup=out.some(function(b){return b.memberId===a.memberId&&b.date===a.date&&b.type===a.type&&Math.abs(+b.minutes-+a.minutes)<=2&&Math.abs((+b.km||0)-(+a.km||0))<=0.5;});
+    if(dup)return;
+    out.push(a);
+  });
+  return out;
+}
+function weekRange(d){var x=new Date(d);var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);var e=new Date(x);e.setDate(e.getDate()+7);return[x,e];}
+function stats(m){
+  var now=new Date(),wr=weekRange(now),acts=counted().filter(function(a){return a.memberId===m.id;});
+  var wk=acts.filter(function(a){var t=new Date(a.date+"T12:00:00");return t>=wr[0]&&t<wr[1];}).length;
+  var mo=acts.filter(function(a){var t=new Date(a.date+"T12:00:00");return t.getFullYear()===now.getFullYear()&&t.getMonth()===now.getMonth();}).length;
+  var pts=0,weeks={};
+  acts.forEach(function(a){var t=new Date(a.date+"T12:00:00");if(t.getFullYear()!==now.getFullYear()||t.getMonth()!==now.getMonth())return;var w=weekRange(t)[0].toISOString().slice(0,10);weeks[w]=(weeks[w]||0)+1;});
+  Object.keys(weeks).forEach(function(w){if(weeks[w]>=m.weeklyGoal)pts+=30;});
+  if(mo>=m.weeklyGoal*4)pts+=100;
+  (D.taskDone||[]).filter(function(x){return x.memberId===m.id&&String(x.date).slice(0,7)===now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2);}).forEach(function(x){pts+=+x.points||0;});
+  return{wk:wk,mo:mo,pts:pts,wkPct:wk/m.weeklyGoal,moPct:mo/(m.weeklyGoal*4)};
+}
+function drinkStats(id){
+  var now=new Date(),wr=weekRange(now),wk=0,mo=0,sober={},drinkDays={};
+  (D.drinks||[]).filter(function(x){return x.memberId===id;}).forEach(function(x){
+    var ds=String(x.date).slice(0,10),t=new Date(ds+"T12:00:00");
+    if(t>=wr[0]&&t<wr[1]){wk+=+x.cups;if(+x.cups===0)sober[ds]=1;else drinkDays[ds]=1;}
+    if(t.getFullYear()===now.getFullYear()&&t.getMonth()===now.getMonth())mo+=+x.cups;
+  });
+  Object.keys(drinkDays).forEach(function(ds){delete sober[ds];});
+  return{wk:wk,mo:mo,sober:Object.keys(sober).length};
+}
+function latestMsg(id){
+  var ms=D.messages.filter(function(x){return x.memberId===id;}).sort(function(a,b){return a.time<b.time?1:-1;});
+  return ms.length?ms[0].text:"";
+}
+function memberName(id){var m=D.members.filter(function(x){return x.id===id;})[0];return m?m.name:id;}
+function bar(n,goal,color,done){
+  var h='<div class="bar">';
+  for(var i=0;i<goal;i++)h+='<div class="seg'+(i<n?(done?" done":" on"):"")+'" style="--c:'+color+'"></div>';
+  return h+"</div>";
+}
+var trashPick=TRASH[Math.floor(Math.random()*TRASH.length)];
+function trashLine(){return trashPick;}
+function render(){
+  var now=new Date(),wr=weekRange(now);
+  var fmt=function(d){return(d.getMonth()+1)+"/"+d.getDate();};
+  var end=new Date(wr[1]);end.setDate(end.getDate()-1);
+  var rows=D.members.map(function(m){return{m:m,s:stats(m)};})
+    .sort(function(a,b){return b.s.wkPct-a.s.wkPct||b.s.moPct-a.s.moPct||b.s.pts-a.s.pts;});
+  var h="<h1>🏋️ 五賤客運動社群</h1>";
+  h+='<div class="sub">本週戰況 · '+fmt(wr[0])+"（一）– "+fmt(end)+"（日）"+(now.getDay()===0?' · <b style="color:#22c55e">今天週日結算</b>':"")+"</div>";
+  h+='<div class="trash"><span>💬 '+esc(trashLine())+'</span></div>';
+  rows.forEach(function(r,i){
+    var m=r.m,s=r.s,msg=latestMsg(m.id);
+    h+='<div class="card"><div class="row"><div class="avatar" style="background:'+m.color+'">'+esc(m.name[0])+"</div>";
+    h+='<span class="rank">'+(i+1)+'</span><span class="name" style="color:'+m.color+'" onclick="profile(\''+m.id+'\')">'+esc(m.name)+"</span>";
+    if(s.wk>=m.weeklyGoal)h+='<span class="badge">達標</span>';
+    h+='<div class="bubble">「'+esc(msg||m.motto||"還沒留言，第一句幹話等你來講")+'」</div></div>';
+    h+='<div class="barwrap"><span>週</span>'+bar(s.wk,m.weeklyGoal,m.color,s.wk>=m.weeklyGoal)+'<span class="num">'+s.wk+" / "+m.weeklyGoal+"</span></div>";
+    h+='<div class="barwrap"><span>月</span>'+bar(s.mo,m.weeklyGoal*4,m.color,s.mo>=m.weeklyGoal*4)+'<span class="num">'+s.mo+" / "+(m.weeklyGoal*4)+"</span></div>";
+    if(m.id==="yanxin"){var ds=drinkStats(m.id);
+      h+='<div class="barwrap"><span>🍺不喝</span>'+bar(Math.min(ds.sober,1),1,"#22c55e",ds.sober>=1)+'<span class="num">'+ds.sober+" / 1 天</span></div>";
+    }
+    h+="</div>";
+  });
+  (D.tasks||[]).forEach(function(t){
+    h+='<div class="task"><h3>🎁 隱藏任務出現！</h3><p style="margin:8px 0"><b>'+esc(t.title)+"</b><br>"+esc(t.desc)+'</p><p>獎勵 '+esc(t.points)+" 分 · 截止 "+esc(String(t.deadline).slice(0,10))+"<br>五個人同一個任務，各自完成各自領分！</p></div>";
+  });
+  var rank=rows.slice().sort(function(a,b){return b.s.pts-a.s.pts;});
+  h+="<h2>"+(now.getMonth()+1)+" 月積分排行榜</h2>";
+  rank.forEach(function(r,i){h+='<div class="act"><span class="rank">'+(i+1)+'</span><b style="color:'+r.m.color+'">'+esc(r.m.name)+'</b><span class="sp"></span><b>'+r.s.pts+" 分</b></div>";});
+  h+="<h2>最近活動</h2>"+actList(D.activities.slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,10));
+  h+="<h2>留言牆</h2>"+msgForm();
+  D.messages.slice().sort(function(a,b){return a.time<b.time?1:-1;}).slice(0,30).forEach(function(x){
+    h+='<div class="msg"><b>'+esc(memberName(x.memberId))+"</b> "+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";
+  });
+  h+='<p class="sub" style="margin-top:24px">規則：單次滿 20 分鐘計 1 次，一天可以多次。積分只算達成：週目標達成 +30、月目標達成 +100、特殊/隱藏任務完成加任務分數；沒達成目標的運動不給分。積分每月歸零。3 人檢舉該次運動作廢。</p>';
+  document.getElementById("app").innerHTML=h;
+}
+function actList(list){
+  if(!list.length)return '<p class="sub">還沒有活動</p>';
+  return list.map(function(a){
+    var rc=reportCount(a),voided=rc>=3;
+    var h='<div class="act'+(voided?" void":"")+'"><b>'+esc(memberName(a.memberId))+"</b><span>"+esc(a.type)+" "+esc(a.minutes)+" 分鐘"+(+a.km?" · "+esc(a.km)+" km":"")+'</span><small>'+esc(String(a.date).slice(5))+"</small>";
+    if(voided)h+='<span class="warn">已被檢舉作廢</span>';
+    else if(rc>0)h+='<span class="warn">⚠ '+rc+" 人檢舉</span>";
+    h+='<span class="sp"></span><button onclick="reportAct(\''+actKey(a)+'\',\''+a.memberId+'\')">檢舉 '+rc+'/3</button></div>';
+    return h;
+  }).join("");
+}
+function identityFields(prefix){
+  var opts=D.members.map(function(m){return '<option value="'+m.id+'"'+(identity.id===m.id?" selected":"")+">"+esc(m.name)+"</option>";}).join("");
+  return '<select id="'+prefix+'Id"><option value="">我是誰…</option>'+opts+'</select><input id="'+prefix+'Pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 位數 PIN（第一次自己設）" value="'+esc(identity.pin)+'">';
+}
+function readIdentity(prefix){
+  identity.id=document.getElementById(prefix+"Id").value;
+  identity.pin=document.getElementById(prefix+"Pin").value.trim();
+  if(!identity.id||!/^\d{4}$/.test(identity.pin)){alert("請選身分並輸入 4 位數 PIN");return false;}
+  return true;
+}
+function msgForm(){
+  return '<div class="form">'+identityFields("msg")+'<textarea id="msgText" rows="2" maxlength="200" placeholder="嗆聲、約騎、求放過…"></textarea><button onclick="sendMsg()">留言</button></div>';
+}
+function sendMsg(){
+  if(!readIdentity("msg"))return;
+  var text=document.getElementById("msgText").value.trim();
+  if(!text){alert("先寫點什麼");return;}
+  post({action:"postMessage",memberId:identity.id,pin:identity.pin,text:text},function(r){
+    if(r==="ok")load();else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
+  });
+}
+function reportAct(key,ownerId){
+  var who=prompt("檢舉要先確認身分。輸入你的名字（阿隆/高婷婷/陳偉倫/周彥辛/梁智勛）：");
+  if(!who)return;
+  var m=D.members.filter(function(x){return x.name===who.trim();})[0];
+  if(!m){alert("找不到這個人");return;}
+  if(m.id===ownerId){alert("不能檢舉自己的活動");return;}
+  var pin=prompt("輸入你的 4 位數 PIN（第一次自己設）：");
+  if(!pin||!/^\d{4}$/.test(pin)){alert("PIN 要 4 位數");return;}
+  identity={id:m.id,pin:pin};
+  var reason=prompt("檢舉理由（可留空）：")||"";
+  post({action:"reportActivity",memberId:m.id,pin:pin,activityKey:key,reason:reason},function(r){
+    if(r==="ok"){alert("檢舉成立，滿 3 人該次運動作廢");load();}
+    else if(r==="already")alert("你已經檢舉過這筆了");
+    else if(r==="badpin")alert("PIN 不對");
+    else alert("失敗："+r);
+  });
+}
+function profile(id){
+  var m=D.members.filter(function(x){return x.id===id;})[0],s=stats(m);
+  var h='<button onclick="render()">← 回首頁</button><div class="profile-head"><div class="avatar" style="background:'+m.color+';width:64px;height:64px;font-size:28px;margin:auto">'+esc(m.name[0])+"</div>";
+  h+='<h1 style="color:'+m.color+'">'+esc(m.name)+"</h1>";
+  if(m.motto)h+='<p>「'+esc(m.motto)+'」</p>';
+  if(m.bio)h+='<p class="sub">'+esc(m.bio)+"</p>";
+  h+="<p>本週 "+s.wk+"/"+m.weeklyGoal+" · 本月 "+s.mo+"/"+(m.weeklyGoal*4)+" · 本月積分 "+s.pts+"</p></div>";
+  h+="<h2>最近活動</h2>"+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15));
+  h+="<h2>他的留言</h2>";
+  var ms=D.messages.filter(function(x){return x.memberId===id;}).sort(function(a,b){return a.time<b.time?1:-1;});
+  h+=ms.length?ms.map(function(x){return '<div class="msg">'+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";}).join(""):'<p class="sub">還沒留言</p>';
+  if(id==="yanxin"){var ds2=drinkStats(id);
+    h+="<h2>🍺 阿毛酒條</h2><p>目標：一週至少一天不喝（本週不喝 "+ds2.sober+" / 1 天）· 本週已喝 "+ds2.wk+" 手 · 本月 "+ds2.mo+" 手</p>";
+    h+='<div class="form">'+identityFields("dr")+'<input id="drCups" type="number" min="0" max="30" placeholder="今天喝了幾手（沒喝填 0）"><button onclick="logDrink()">記錄酒量</button></div>';
+  }
+  h+="<h2>編輯自我資訊（本人）</h2><div class=\"form\">"+identityFields("pf");
+  h+='<input id="pfName" maxlength="20" placeholder="暱稱" value="'+esc(m.name)+'">';
+  h+='<input id="pfColor" type="color" value="'+esc(m.color)+'">';
+  h+='<input id="pfMotto" maxlength="60" placeholder="座右銘" value="'+esc(m.motto||"")+'">';
+  h+='<textarea id="pfBio" rows="2" maxlength="200" placeholder="自我介紹">'+esc(m.bio||"")+"</textarea>";
+  h+='<button onclick="saveProfile(\''+id+'\')">儲存</button></div>';
+  document.getElementById("app").innerHTML=h;window.scrollTo(0,0);
+}
+function saveProfile(id){
+  if(!readIdentity("pf"))return;
+  if(identity.id!==id){alert("只能改自己的頁面，身分要選本人");return;}
+  post({action:"saveProfile",memberId:id,pin:identity.pin,
+    name:document.getElementById("pfName").value.trim(),
+    color:document.getElementById("pfColor").value,
+    motto:document.getElementById("pfMotto").value.trim(),
+    bio:document.getElementById("pfBio").value.trim()},function(r){
+    if(r==="ok"){alert("儲存成功");load();}
+    else if(r==="badpin")alert("PIN 不對");
+    else alert("失敗："+r);
+  });
+}
+function logDrink(){
+  if(!readIdentity("dr"))return;
+  if(identity.id!=="yanxin"&&identity.id!=="tingting"){alert("酒條只有阿毛本人和高婷婷可以記錄");return;}
+  var cups=+document.getElementById("drCups").value;
+  if(isNaN(cups)||cups<0){alert("輸入手數，沒喝填 0");return;}
+  post({action:"logDrink",memberId:"yanxin",reporterId:identity.id,pin:identity.pin,cups:cups},function(r){
+    if(r==="ok"){alert(cups===0?"今天沒喝，讚！":"記錄好了，少喝點");load();}
+    else if(r==="badpin")alert("PIN 不對");
+    else alert("失敗："+r);
+  });
+}
+load();
+</script></body></html>
