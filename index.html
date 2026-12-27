@@ -150,7 +150,7 @@ function render(){
   h+='<div class="tabs"><button onclick="showTab(\'rank\')" id="tab-rank" class="on">🏆 積分</button><button onclick="showTab(\'acts\')" id="tab-acts">🏃 活動</button><button onclick="showTab(\'msgs\')" id="tab-msgs">💬 留言</button><button onclick="showTab(\'wish\')" id="tab-wish">🌠 許願</button></div>';
   h+='<div id="sec-rank"><h2>'+(now.getMonth()+1)+" 月積分排行榜</h2>";
   rank.forEach(function(r,i){h+='<div class="act"><span class="rank">'+(i+1)+'</span><b style="color:'+r.m.color+'">'+esc(r.m.name)+'</b><span class="sp"></span><b>'+r.s.pts+" 分</b></div>";});
-  h+='</div><div id="sec-acts" style="display:none"><h2>最近活動</h2>"+actList(D.activities.slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,10));
+  h+='</div><div id="sec-acts" style="display:none"><h2>最近活動</h2>'+actList(D.activities.slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,10));
   h+='</div><div id="sec-msgs" style="display:none"><h2>留言牆</h2>'+msgForm();
   D.messages.slice().sort(function(a,b){return a.time<b.time?1:-1;}).slice(0,30).forEach(function(x){
     h+='<div class="msg"><b>'+esc(memberName(x.memberId))+"</b> "+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";
@@ -269,7 +269,7 @@ function profile(id){
   if(m.motto)h+='<p>「'+esc(m.motto)+'」</p>';
   if(m.bio)h+='<p class="sub">'+esc(m.bio)+"</p>";
   h+="<p>本週 "+s.wk+"/"+m.weeklyGoal+" · 本月 "+s.mo+"/"+(m.weeklyGoal*4)+" · 本月積分 "+s.pts+"</p></div>";
-  h+='</div><div id="sec-acts" style="display:none"><h2>最近活動</h2>"+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15));
+  h+="<h2>最近活動</h2>"+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15));
   h+="<h2>他的留言</h2>";
   var ms=D.messages.filter(function(x){return x.memberId===id;}).sort(function(a,b){return a.time<b.time?1:-1;});
   h+=ms.length?ms.map(function(x){return '<div class="msg">'+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";}).join(""):'<p class="sub">還沒留言</p>';
