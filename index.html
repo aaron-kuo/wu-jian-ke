@@ -156,7 +156,7 @@ function actList(list){
     var h='<div class="act'+(voided?" void":"")+'"><b>'+esc(memberName(a.memberId))+"</b><span>"+esc(a.type)+" "+esc(a.minutes)+" 分鐘"+(+a.km?" · "+esc(a.km)+" km":"")+'</span><small>'+esc(String(a.date).slice(5))+"</small>";
     if(voided)h+='<span class="warn">已被檢舉作廢</span>';
     else if(rc>0)h+='<span class="warn">⚠ '+rc+" 人檢舉</span>";
-    h+='<span class="sp"></span><button onclick="reportAct(\''+actKey(a)+'\',\''+a.memberId+'\')">檢舉 '+rc+'/3</button></div>';
+    h+='<span class="sp"></span><button onclick="reportAct(\''+actKey(a)+'\',\''+a.memberId+'\')">檢舉'+(rc>0?' '+rc+'/3':'')+'</button></div>';
     return h;
   }).join("");
 }
