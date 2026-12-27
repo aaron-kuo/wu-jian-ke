@@ -138,7 +138,13 @@ function render(){
     h+="</div>";
   });
   (D.tasks||[]).forEach(function(t){
-    h+='<div class="task"><h3>🎁 任務出現！</h3><p style="margin:8px 0"><b>'+esc(t.title)+"</b><br>"+esc(t.desc)+'</p><p>獎勵 '+esc(t.points)+" 分 · 截止 "+esc(String(t.deadline).slice(0,10))+"<br>五個人同一個任務，各自完成各自領分！</p></div>";
+    h+='<div class="task"><h3>🎁 任務出現！</h3><p style="margin:8px 0"><b>'+esc(t.title)+"</b><br>"+esc(t.desc)+'</p><p>獎勵 '+esc(t.points)+" 分 · 截止 "+esc(String(t.deadline).slice(0,10))+"<br>五個人同一個任務，各自完成各自領分！拍照上傳證明，3 人以上按讚算通過。</p>";
+    h+='<div class="form">'+identityFields("sub")+'<input type="file" id="subPhoto" accept="image/*"><button onclick="submitTask(\''+t.id+'\')">拍照上傳交任務</button></div>';
+    (D.submissions||[]).filter(function(x){return x.taskId===t.id;}).forEach(function(x){
+      var likes=[];try{likes=JSON.parse(x.likes||"[]");}catch(e){}
+      h+='<div class="msg"><b>'+esc(memberName(x.memberId))+'</b> '+(likes.length>=3?'<span class="badge">通過 ✓</span>':'<span class="warn">待按讚 '+likes.length+'/3</span>')+'<br><img src="'+x.photo+'" style="max-width:100%;border-radius:12px;margin:6px 0"><br><button onclick="likeTask(\''+x.id+'\',\''+x.memberId+'\')">👍 按讚 '+likes.length+'</button></div>';
+    });
+    h+="</div>";
   });
   var rank=rows.slice().sort(function(a,b){return b.s.pts-a.s.pts;});
   h+="<h2>"+(now.getMonth()+1)+" 月積分排行榜</h2>";
@@ -205,6 +211,37 @@ function sendWish(){
       else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
     });
   }).catch(function(e){alert("加密失敗："+e);});
+}
+
+function submitTask(taskId){
+  if(!readIdentity("sub"))return;
+  var f=document.getElementById("subPhoto").files[0];
+  if(!f){alert("先選一張照片");return;}
+  var img=new Image();
+  img.onload=function(){
+    var scale=Math.min(1,480/img.width),c=document.createElement("canvas");
+    c.width=img.width*scale;c.height=img.height*scale;
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    var photo=c.toDataURL("image/jpeg",0.6);
+    if(photo.length>45000)photo=c.toDataURL("image/jpeg",0.4);
+    post({action:"submitTask",memberId:identity.id,pin:identity.pin,taskId:taskId,photo:photo},function(r){
+      if(r==="ok"){alert("交任務了，等大家按讚，滿 3 讚通過");load();}
+      else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
+    });
+  };
+  img.src=URL.createObjectURL(f);
+}
+function likeTask(subId,ownerId){
+  var who=prompt("按讚要先確認身分。輸入你的名字（阿隆/高婷婷/陳偉倫/周彥辛/梁智勛）：");
+  if(!who)return;
+  var m=D.members.filter(function(x){return x.name===who.trim();})[0];
+  if(!m){alert("找不到這個人");return;}
+  if(m.id===ownerId){alert("不能讚自己的");return;}
+  var pin=prompt("輸入你的 4 位數 PIN：");
+  if(!pin||!/^\d{4}$/.test(pin)){alert("PIN 要 4 位數");return;}
+  post({action:"likeTask",memberId:m.id,pin:pin,subId:subId},function(r){
+    if(r==="ok")load();else if(r==="already")alert("你已經讚過了");else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
+  });
 }
 function reportAct(key,ownerId){
   var who=prompt("檢舉要先確認身分。輸入你的名字（阿隆/高婷婷/陳偉倫/周彥辛/梁智勛）：");
