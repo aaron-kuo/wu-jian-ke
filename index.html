@@ -35,7 +35,7 @@ h2{font-size:17px;margin:22px 0 4px}
 .msg small{color:#8fa3bd}
 select,input,textarea{background:#0d1626;color:#e8eef7;border:1px solid #2e4468;border-radius:10px;padding:9px;font-size:15px;width:100%}
 .form{display:grid;gap:8px;margin-top:10px}
-.task{border:2px solid #f59e0b;background:linear-gradient(135deg,#2a1e05,#131e33);border-radius:16px;padding:14px;margin-top:14px;animation:pop .6s ease}
+.tabs{display:flex;gap:8px;margin:18px 0 4px}.tabs button{flex:1;padding:10px 0;border-radius:12px;background:#16233a;color:#8fa3bd;font-weight:700}.tabs button.on{background:#f59e0b;color:#111}.task{border:2px solid #f59e0b;background:linear-gradient(135deg,#2a1e05,#131e33);border-radius:16px;padding:14px;margin-top:14px;animation:pop .6s ease}
 @keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
 .task h3{color:#fbbf24;font-size:18px}
 .hidden{display:none}
@@ -147,17 +147,19 @@ function render(){
     h+="</div>";
   });
   var rank=rows.slice().sort(function(a,b){return b.s.pts-a.s.pts;});
-  h+="<h2>"+(now.getMonth()+1)+" 月積分排行榜</h2>";
+  h+='<div class="tabs"><button onclick="showTab(\'rank\')" id="tab-rank" class="on">🏆 積分</button><button onclick="showTab(\'acts\')" id="tab-acts">🏃 活動</button><button onclick="showTab(\'msgs\')" id="tab-msgs">💬 留言</button><button onclick="showTab(\'wish\')" id="tab-wish">🌠 許願</button></div>';
+  h+='<div id="sec-rank"><h2>'+(now.getMonth()+1)+" 月積分排行榜</h2>";
   rank.forEach(function(r,i){h+='<div class="act"><span class="rank">'+(i+1)+'</span><b style="color:'+r.m.color+'">'+esc(r.m.name)+'</b><span class="sp"></span><b>'+r.s.pts+" 分</b></div>";});
-  h+="<h2>最近活動</h2>"+actList(D.activities.slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,10));
-  h+="<h2>留言牆</h2>"+msgForm();
+  h+='</div><div id="sec-acts" style="display:none"><h2>最近活動</h2>"+actList(D.activities.slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,10));
+  h+='</div><div id="sec-msgs" style="display:none"><h2>留言牆</h2>'+msgForm();
   D.messages.slice().sort(function(a,b){return a.time<b.time?1:-1;}).slice(0,30).forEach(function(x){
     h+='<div class="msg"><b>'+esc(memberName(x.memberId))+"</b> "+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";
   });
-  h+="<h2>🌠 許願特殊任務</h2>"+wishForm();
+  h+='</div><div id="sec-wish" style="display:none"><h2>🌠 許願特殊任務</h2>'+wishForm()+'</div>';
   h+='<p class="sub" style="margin-top:24px">規則：單次滿 20 分鐘計 1 次，一天可以多次。積分只算達成：週目標達成 +30、月目標達成 +100、特殊/隱藏任務完成加任務分數；沒達成目標的運動不給分。積分每月歸零。3 人檢舉該次運動作廢。</p>';
   document.getElementById("app").innerHTML=h;
 }
+function showTab(name){["rank","acts","msgs","wish"].forEach(function(x){document.getElementById("sec-"+x).style.display=x===name?"":"none";document.getElementById("tab-"+x).className=x===name?"on":"";});}
 function actList(list){
   if(!list.length)return '<p class="sub">還沒有活動</p>';
   return list.map(function(a){
@@ -267,7 +269,7 @@ function profile(id){
   if(m.motto)h+='<p>「'+esc(m.motto)+'」</p>';
   if(m.bio)h+='<p class="sub">'+esc(m.bio)+"</p>";
   h+="<p>本週 "+s.wk+"/"+m.weeklyGoal+" · 本月 "+s.mo+"/"+(m.weeklyGoal*4)+" · 本月積分 "+s.pts+"</p></div>";
-  h+="<h2>最近活動</h2>"+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15));
+  h+='</div><div id="sec-acts" style="display:none"><h2>最近活動</h2>"+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15));
   h+="<h2>他的留言</h2>";
   var ms=D.messages.filter(function(x){return x.memberId===id;}).sort(function(a,b){return a.time<b.time?1:-1;});
   h+=ms.length?ms.map(function(x){return '<div class="msg">'+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";}).join(""):'<p class="sub">還沒留言</p>';
