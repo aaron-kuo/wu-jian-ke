@@ -17,7 +17,7 @@ button:active{background:#28406a}
 .avatar{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b1220;font-size:18px;flex:none}
 .name{font-weight:800;font-size:17px;cursor:pointer}
 .rank{color:#fbbf24;font-weight:800}
-.badge{background:#22c55e;color:#06280f;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px}
+.badge.gold{background:#713f12;color:#fde68a}.badge.medal{background:#312e81}.badge{background:#22c55e;color:#06280f;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px}
 .bubble{flex:1;background:#0d1626;border:1px solid #22334f;border-radius:12px;padding:5px 10px;font-size:12.5px;color:#b9c9de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .barwrap{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:#8fa3bd}
 .bar{flex:1;height:14px;background:#0d1626;border-radius:7px;overflow:hidden;display:flex;gap:2px}
@@ -126,12 +126,14 @@ function render(){
     var m=r.m,s=r.s,msg=latestMsg(m.id);
     h+='<div class="card"><div class="row"><div class="avatar" style="background:'+m.color+'">'+esc(m.name[0])+"</div>";
     h+='<span class="rank">'+(i+1)+'</span><span class="name" style="color:'+m.color+'" onclick="profile(\''+m.id+'\')">'+esc(m.name)+"</span>";
-    if(s.wk>=m.weeklyGoal)h+='<span class="badge">達標</span>';
+    if(s.wk>=m.weeklyGoal)h+='<span class="badge">週達標</span>';
+    if(s.mo>=m.weeklyGoal*4)h+='<span class="badge gold">月達標</span>';
+    (D.taskDone||[]).filter(function(x){return x.memberId===m.id;}).forEach(function(x){h+='<span class="badge medal" title="'+esc(x.kind||"任務勳章")+'">'+(String(x.kind).indexOf("隱藏")>=0?"🎖️":"🏅")+"</span>";});
     h+='<div class="bubble">「'+esc(msg||m.motto||"還沒留言，第一句幹話等你來講")+'」</div></div>';
     h+='<div class="barwrap"><span>週</span>'+bar(s.wk,m.weeklyGoal,m.color,s.wk>=m.weeklyGoal)+'<span class="num">'+s.wk+" / "+m.weeklyGoal+"</span></div>";
     h+='<div class="barwrap"><span>月</span>'+bar(s.mo,m.weeklyGoal*4,m.color,s.mo>=m.weeklyGoal*4)+'<span class="num">'+s.mo+" / "+(m.weeklyGoal*4)+"</span></div>";
     if(m.id==="yanxin"){var ds=drinkStats(m.id);
-      h+='<div class="barwrap"><span>🍺週不喝</span>'+bar(Math.min(ds.sober,1),1,"#22c55e",ds.sober>=1)+'<span class="num">'+ds.sober+" / 1 天</span></div>";
+      h+='<div class="barwrap"><span>🚫🍺</span>'+bar(Math.min(ds.sober,1),1,"#22c55e",ds.sober>=1)+'<span class="num">'+ds.sober+" / 1 天</span></div>";
     }
     h+="</div>";
   });
