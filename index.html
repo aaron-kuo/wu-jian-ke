@@ -197,7 +197,7 @@ function sendMsg(){
 var WISH_PUB="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt3QZEnZ61cy5VkALywoHUdVQitTNMTxx44YCK7c8UfutJrfrDqL+BcGDZxG2g07cQlbdUXz+PWSuLkyWndka0T622E0UylvJuUqxRHa9qoh5RQal5faDn8UucP7ZZBABvMpxmijggnYCc2v3sY5SOJPklhD+G3BDbUhHzAYOk/eIM5U85O9gW6ZXgdE1XcXRha9cL2EjJfgAGtR4J/p63AUmBWkR4FCRXv+TN+uu05Mclm2PgVhjmH0U/g0M1DI9XpJ6tP23rIts8whWo0+2S6ih/SJbOa9dIqMPECDNzcvE7Bh9pZ921mrFBslPdgvYYZz7Yb0oAPnZ+xnQiIysOQIDAQAB";
 function myWishes(){try{return JSON.parse(localStorage.getItem("myWishes")||"[]");}catch(e){return[];}}
 function wishForm(){
-  var list=myWishes().map(function(w){return '<div class="msg">🌠 '+esc(w)+"</div>";}).join("");
+  var list=myWishes().map(function(w,i){var t=typeof w==="string"?w:w.t;return '<div class="msg">🌠 '+esc(t)+' <button onclick="cancelWish('+i+')">取消這個願</button></div>';}).join("");
   return '<div class="form"><p class="sub">許一個你想玩的特殊任務。只有你看得到自己許的願，連阿隆在後台也看不到（加密送出）。Muse 會記住，隨機在某次特殊任務實現它。</p>'+identityFields("wish")+'<textarea id="wishText" rows="2" maxlength="120" placeholder="例如：五個人一起夜騎去吃宵夜…"></textarea><button onclick="sendWish()">許願</button></div>'+(list?'<p class="sub">我許過的願（只有這支手機看得到）：</p>'+list:"");
 }
 function sendWish(){
@@ -210,12 +210,19 @@ function sendWish(){
   }).then(function(buf){
     var cipher=btoa(String.fromCharCode.apply(null,new Uint8Array(buf)));
     post({action:"addWish",memberId:identity.id,pin:identity.pin,cipher:cipher},function(r){
-      if(r==="ok"){var w=myWishes();w.push(text);localStorage.setItem("myWishes",JSON.stringify(w));alert("願望收到了，某天會突然實現 🌠");load();}
+      if(r==="ok"){var w=myWishes();w.push({t:text,c:cipher});localStorage.setItem("myWishes",JSON.stringify(w));alert("願望收到了，某天會突然實現 🌠");load();}
       else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
     });
   }).catch(function(e){alert("加密失敗："+e);});
 }
 
+function cancelWish(i){
+  if(!confirm("確定取消這個願？"))return;
+  var w=myWishes(),item=w[i];
+  function done(){w.splice(i,1);localStorage.setItem("myWishes",JSON.stringify(w));load();}
+  if(!item||typeof item==="string"||!item.c){done();return;}
+  post({action:"cancelWish",cipher:item.c},function(r){done();});
+}
 function submitTask(taskId){
   if(!readIdentity("sub"))return;
   var f=document.getElementById("subPhoto").files[0];
