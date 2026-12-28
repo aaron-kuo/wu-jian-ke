@@ -130,7 +130,7 @@ function render(){
     if(s.wk>=m.weeklyGoal)h+='<span class="badge">週達標</span>';
     if(s.mo>=m.weeklyGoal*4)h+='<span class="badge gold">月達標</span>';
     (D.taskDone||[]).filter(function(x){return x.memberId===m.id;}).forEach(function(x){h+='<span class="badge medal" title="'+esc(x.kind||"任務勳章")+'">'+(String(x.kind).indexOf("隱藏")>=0?"🎖️":"🏅")+"</span>";});
-    h+='<div class="bubble">「'+esc(msg||m.motto||"還沒留言，第一句幹話等你來講")+'」</div></div>';
+    h+='<div class="bubble">「'+esc(msg||m.motto||"還沒留言，第一句幹話等你來講")+'」</div><button onclick="profile(\''+m.id+'\')">個人頁 ›</button></div>';
     h+='<div class="barwrap"><span>週</span>'+bar(s.wk,m.weeklyGoal,m.color,s.wk>=m.weeklyGoal)+'<span class="num">'+s.wk+" / "+m.weeklyGoal+"</span></div>";
     h+='<div class="barwrap"><span>月</span>'+bar(s.mo,m.weeklyGoal*4,m.color,s.mo>=m.weeklyGoal*4)+'<span class="num">'+s.mo+" / "+(m.weeklyGoal*4)+"</span></div>";
     if(m.id==="yanxin"){var ds=drinkStats(m.id);
