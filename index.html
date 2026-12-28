@@ -4,43 +4,44 @@
 <title>五賤客運動社群</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0b1220;color:#e8eef7;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:14px 14px 40px;max-width:640px;margin:auto}
-h1{font-size:22px;text-align:center;margin:6px 0 2px}
-.sub{text-align:center;color:#8fa3bd;font-size:13px;margin-bottom:10px}
-.trash{display:flex;gap:8px;align-items:center;background:#131e33;border:1px solid #22334f;border-radius:12px;padding:8px 10px;font-size:13px}
-.trash b{background:#f59e0b;color:#111;border-radius:8px;padding:2px 8px;white-space:nowrap}
-.trash span{flex:1;line-height:1.45}
-button{background:#1c2c47;color:#dbe7f5;border:1px solid #2e4468;border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer}
-button:active{background:#28406a}
-.card{background:#111b2e;border:1px solid #1f3050;border-radius:16px;padding:10px 12px;margin-top:10px}
+body{background:#f6f1e3;color:#1e2436;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:14px 14px 40px;max-width:640px;margin:auto}
+h1{font-size:24px;text-align:left;margin:6px 0 2px;font-weight:900}
+.sub{color:#6b7280;font-size:13px;margin-bottom:10px}
+.trash{display:flex;gap:8px;align-items:center;background:#fffdf4;border:3px solid #1e2436;border-radius:18px;padding:10px 12px;font-size:13px;box-shadow:0 4px 0 #1e2436}
+.trash b{background:#f59e0b;color:#111;border:2px solid #1e2436;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.trash span{flex:1;line-height:1.45;font-weight:600}
+button{background:#fffdf4;color:#1e2436;border:2.5px solid #1e2436;border-radius:14px;padding:7px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #1e2436}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #1e2436}
+.card{background:#fffdf4;border:3px solid #1e2436;border-radius:20px;padding:12px 14px;margin-top:12px;box-shadow:0 4px 0 #1e2436}
 .row{display:flex;align-items:center;gap:10px}
-.avatar{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0b1220;font-size:18px;flex:none}
-.name{font-weight:800;font-size:17px;cursor:pointer}
-.rank{color:#fbbf24;font-weight:800}
-.badge.gold{background:#713f12;color:#fde68a}.badge.medal{background:#312e81}.badge{background:#22c55e;color:#06280f;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px}
-.bubble{flex:1;background:#0d1626;border:1px solid #22334f;border-radius:12px;padding:5px 10px;font-size:12.5px;color:#b9c9de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.barwrap{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:#8fa3bd}
-.bar{flex:1;height:14px;background:#0d1626;border-radius:7px;overflow:hidden;display:flex;gap:2px}
-.seg{flex:1;background:#1a2942;border-radius:3px}
+.avatar{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#1e2436;font-size:19px;flex:none;border:2.5px solid #1e2436}
+.name{font-weight:900;font-size:17px;cursor:pointer}
+.rank{color:#d97706;font-weight:900}
+.badge.gold{background:#fde68a}.badge.medal{background:#e0e7ff}.badge{background:#bbf7d0;color:#14532d;border:2px solid #1e2436;font-size:11px;font-weight:900;border-radius:9px;padding:2px 7px}
+.bubble{flex:1;background:#f6f1e3;border:2px solid #1e2436;border-radius:14px;padding:5px 10px;font-size:12.5px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:600}
+.barwrap{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#6b7280;font-weight:700}
+.bar{flex:1;height:16px;background:#ede6d2;border:2px solid #1e2436;border-radius:9px;overflow:hidden;display:flex;gap:2px;padding:2px}
+.seg{flex:1;background:#e5ddc8;border-radius:4px}
 .seg.on{background:var(--c)}
 .seg.done{background:#22c55e}
-.num{font-weight:800;color:#e8eef7;min-width:44px;text-align:right}
-h2{font-size:17px;margin:22px 0 4px}
-.act{display:flex;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid #1a2942;font-size:14px}
-.act small{color:#8fa3bd}
+.num{font-weight:900;color:#1e2436;min-width:44px;text-align:right}
+h2{font-size:18px;margin:24px 0 4px;font-weight:900}
+.act{display:flex;gap:8px;align-items:center;padding:9px 2px;border-bottom:2px dashed #d8cfb4;font-size:14px;font-weight:600}
+.act small{color:#6b7280}
 .act .sp{flex:1}
 .void{opacity:.45;text-decoration:line-through}
-.warn{color:#fbbf24;font-size:12px}
-.msg{padding:8px 2px;border-bottom:1px solid #1a2942;font-size:14px}
-.msg small{color:#8fa3bd}
-select,input,textarea{background:#0d1626;color:#e8eef7;border:1px solid #2e4468;border-radius:10px;padding:9px;font-size:15px;width:100%}
+.warn{color:#d97706;font-size:12px;font-weight:800}
+.msg{padding:9px 2px;border-bottom:2px dashed #d8cfb4;font-size:14px;font-weight:600}
+.msg small{color:#6b7280}
+select,input,textarea{background:#fff;color:#1e2436;border:2.5px solid #1e2436;border-radius:14px;padding:9px;font-size:15px;width:100%;font-weight:600}
 .form{display:grid;gap:8px;margin-top:10px}
-.tabs{display:flex;gap:8px;margin:18px 0 4px}.tabs button{flex:1;padding:10px 0;border-radius:12px;background:#16233a;color:#8fa3bd;font-weight:700}.tabs button.on{background:#f59e0b;color:#111}.task{border:2px solid #f59e0b;background:linear-gradient(135deg,#2a1e05,#131e33);border-radius:16px;padding:14px;margin-top:14px;animation:pop .6s ease}
+.tabs{display:flex;gap:8px;margin:20px 0 4px}.tabs button{flex:1;padding:11px 0;border-radius:16px;background:#fffdf4;font-weight:900}.tabs button.on{background:#1e2436;color:#fff}
+.task{border:3px solid #1e2436;background:linear-gradient(135deg,#fef3c7,#ffe4e6);border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 5px 0 #1e2436;animation:pop .6s ease}
 @keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
-.task h3{color:#fbbf24;font-size:18px}
+.task h3{color:#b45309;font-size:19px;font-weight:900}
 .hidden{display:none}
-.err{text-align:center;padding:40px 0;color:#f87171}
-a{color:#38bdf8}
+.err{text-align:center;padding:40px 0;color:#dc2626}
+a{color:#2563eb}
 .profile-head{text-align:center;padding:10px 0}
 </style></head><body>
 <div id="app"><p class="sub">載入中…</p></div>
