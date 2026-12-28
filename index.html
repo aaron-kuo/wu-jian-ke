@@ -125,7 +125,7 @@ function render(){
   h+='<div class="trash"><span>💬 '+esc(trashLine())+'</span></div>';
   rows.forEach(function(r,i){
     var m=r.m,s=r.s,msg=latestMsg(m.id);
-    h+='<div class="card"><div class="row"><div class="avatar" style="background:'+m.color+'">'+esc(m.name[0])+"</div>";
+    h+='<div class="card"><div class="row">'+(m.photo?'<img class="avatar" src="'+m.photo+'" style="object-fit:cover">':'<div class="avatar" style="background:'+m.color+'">'+esc(m.name[0])+"</div>");
     h+='<span class="rank">'+(i+1)+'</span><span class="name" style="color:'+m.color+'" onclick="profile(\''+m.id+'\')">'+esc(m.name)+"</span>";
     if(s.wk>=m.weeklyGoal)h+='<span class="badge">週達標</span>';
     if(s.mo>=m.weeklyGoal*4)h+='<span class="badge gold">月達標</span>';
@@ -234,29 +234,18 @@ function submitTask(taskId){
   };
   img.src=URL.createObjectURL(f);
 }
+function voterId(){var v=localStorage.getItem("voterId");if(!v){v="voter-"+Math.random().toString(36).slice(2,10);localStorage.setItem("voterId",v);}return v;}
 function likeTask(subId,ownerId){
-  var who=prompt("按讚要先確認身分。輸入你的名字（阿隆/高婷婷/陳偉倫/周彥辛/梁智勛）：");
-  if(!who)return;
-  var m=D.members.filter(function(x){return x.name===who.trim();})[0];
-  if(!m){alert("找不到這個人");return;}
-  if(m.id===ownerId){alert("不能讚自己的");return;}
-  var pin=prompt("輸入你的 4 位數 PIN：");
-  if(!pin||!/^\d{4}$/.test(pin)){alert("PIN 要 4 位數");return;}
-  post({action:"likeTask",memberId:m.id,pin:pin,subId:subId},function(r){
-    if(r==="ok")load();else if(r==="already")alert("你已經讚過了");else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
+  if(!confirm("確定按讚？"))return;
+  post({action:"likeTask",memberId:voterId(),pin:"0000",subId:subId},function(r){
+    if(r==="ok")load();else if(r==="already")alert("你已經讚過了");else alert("失敗："+r);
   });
 }
 
 function dislikeTask(subId,ownerId){
-  var who=prompt("倒讚要先確認身分。輸入你的名字（阿隆/高婷婷/陳偉倫/周彥辛/梁智勛）：");
-  if(!who)return;
-  var m=D.members.filter(function(x){return x.name===who.trim();})[0];
-  if(!m){alert("找不到這個人");return;}
-  if(m.id===ownerId){alert("不能倒讚自己的");return;}
-  var pin=prompt("輸入你的 4 位數 PIN：");
-  if(!pin||!/^\d{4}$/.test(pin)){alert("PIN 要 4 位數");return;}
-  post({action:"dislikeTask",memberId:m.id,pin:pin,subId:subId},function(r){
-    if(r==="ok")load();else if(r==="already")alert("你已經倒讚過了");else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
+  if(!confirm("確定倒讚？"))return;
+  post({action:"dislikeTask",memberId:voterId(),pin:"0000",subId:subId},function(r){
+    if(r==="ok")load();else if(r==="already")alert("你已經倒讚過了");else alert("失敗："+r);
   });
 }
 function reportAct(key,ownerId){
@@ -278,12 +267,11 @@ function reportAct(key,ownerId){
 }
 function profile(id){
   var m=D.members.filter(function(x){return x.id===id;})[0],s=stats(m);
-  var h='<button onclick="render()">← 回首頁</button><div class="profile-head"><div class="avatar" style="background:'+m.color+';width:64px;height:64px;font-size:28px;margin:auto">'+esc(m.name[0])+"</div>";
+  var h='<button onclick="render()">← 回首頁</button><div class="profile-head">'+(m.photo?'<img class="avatar" src="'+m.photo+'" style="width:84px;height:84px;margin:auto;object-fit:cover">':'<div class="avatar" style="background:'+m.color+';width:84px;height:84px;font-size:34px;margin:auto">'+esc(m.name[0])+"</div>");
   h+='<h1 style="color:'+m.color+'">'+esc(m.name)+"</h1>";
   if(m.motto)h+='<p>「'+esc(m.motto)+'」</p>';
   if(m.bio)h+='<p class="sub">'+esc(m.bio)+"</p>";
   h+="<p>本週 "+s.wk+"/"+m.weeklyGoal+" · 本月 "+s.mo+"/"+(m.weeklyGoal*4)+" · 本月積分 "+s.pts+"</p></div>";
-  h+="<h2>最近活動</h2>"+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15));
   h+="<h2>他的留言</h2>";
   var ms=D.messages.filter(function(x){return x.memberId===id;}).sort(function(a,b){return a.time<b.time?1:-1;});
   h+=ms.length?ms.map(function(x){return '<div class="msg">'+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";}).join(""):'<p class="sub">還沒留言</p>';
@@ -296,21 +284,21 @@ function profile(id){
   h+='<input id="pfColor" type="color" value="'+esc(m.color)+'">';
   h+='<input id="pfMotto" maxlength="60" placeholder="座右銘" value="'+esc(m.motto||"")+'">';
   h+='<textarea id="pfBio" rows="2" maxlength="200" placeholder="自我介紹">'+esc(m.bio||"")+"</textarea>";
+  h+='<label>變更照片<input type="file" id="pfPhoto" accept="image/*"></label>';
   h+='<button onclick="saveProfile(\''+id+'\')">儲存</button></div>';
+  h+="<h2>最近活動</h2>"+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15));
   document.getElementById("app").innerHTML=h;window.scrollTo(0,0);
 }
 function saveProfile(id){
   if(!readIdentity("pf"))return;
-  if(identity.id!==id){alert("只能改自己的頁面，身分要選本人");return;}
-  post({action:"saveProfile",memberId:id,pin:identity.pin,
-    name:document.getElementById("pfName").value.trim(),
-    color:document.getElementById("pfColor").value,
-    motto:document.getElementById("pfMotto").value.trim(),
-    bio:document.getElementById("pfBio").value.trim()},function(r){
-    if(r==="ok"){alert("儲存成功");load();}
-    else if(r==="badpin")alert("PIN 不對");
-    else alert("失敗："+r);
-  });
+  if(identity.id!==id){alert("只能編輯自己的頁面");return;}
+  var payload={action:"saveProfile",memberId:id,pin:identity.pin,name:document.getElementById("pfName").value.trim(),color:document.getElementById("pfColor").value,motto:document.getElementById("pfMotto").value.trim(),bio:document.getElementById("pfBio").value.trim()};
+  var f=document.getElementById("pfPhoto").files[0];
+  function send(){post(payload,function(r){if(r==="ok"){alert("儲存好了");load();}else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);});}
+  if(!f){send();return;}
+  var img=new Image();
+  img.onload=function(){var c=document.createElement("canvas");c.width=200;c.height=200;var s=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,200,200);payload.photo=c.toDataURL("image/jpeg",0.7);send();};
+  img.src=URL.createObjectURL(f);
 }
 function logDrink(){
   if(!readIdentity("dr"))return;
