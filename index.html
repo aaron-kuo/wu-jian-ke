@@ -130,7 +130,7 @@ function render(){
     if(s.wk>=m.weeklyGoal)h+='<span class="badge">週達標</span>';
     if(s.mo>=m.weeklyGoal*4)h+='<span class="badge gold">月達標</span>';
     (D.taskDone||[]).filter(function(x){return x.memberId===m.id;}).forEach(function(x){h+='<span class="badge medal" title="'+esc(x.kind||"任務勳章")+'">'+(String(x.kind).indexOf("隱藏")>=0?"🎖️":"🏅")+"</span>";});
-    h+='<div class="bubble">「'+esc(msg||m.motto||"還沒留言，第一句幹話等你來講")+'」</div><button onclick="profile(\''+m.id+'\')">個人頁 ›</button></div>';
+    h+='<div class="bubble">「'+esc(msg||m.motto||"還沒留言，第一句幹話等你來講")+'」</div><button onclick="profileGate(\''+m.id+'\')">個人頁 ›</button></div>';
     h+='<div class="barwrap"><span>週</span>'+bar(s.wk,m.weeklyGoal,m.color,s.wk>=m.weeklyGoal)+'<span class="num">'+s.wk+" / "+m.weeklyGoal+"</span></div>";
     h+='<div class="barwrap"><span>月</span>'+bar(s.mo,m.weeklyGoal*4,m.color,s.mo>=m.weeklyGoal*4)+'<span class="num">'+s.mo+" / "+(m.weeklyGoal*4)+"</span></div>";
     if(m.id==="yanxin"){var ds=drinkStats(m.id);
@@ -177,6 +177,7 @@ function identityFields(prefix){
   return '<select id="'+prefix+'Id"><option value="">我是誰…</option>'+opts+'</select><input id="'+prefix+'Pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 位數 PIN（第一次自己設）" value="'+esc(identity.pin)+'">';
 }
 function readIdentity(prefix){
+  if(!document.getElementById(prefix+"Id")){return !!(identity.id&&identity.pin);}
   identity.id=document.getElementById(prefix+"Id").value;
   identity.pin=document.getElementById(prefix+"Pin").value.trim();
   if(!identity.id||!/^\d{4}$/.test(identity.pin)){alert("請選身分並輸入 4 位數 PIN");return false;}
@@ -272,6 +273,15 @@ function reportAct(key,ownerId){
     else alert("失敗："+r);
   });
 }
+function profileGate(id){
+  if(identity.id===id&&identity.pin){profile(id);return;}
+  var pin=prompt("輸入你的 4 位數 PIN 進個人頁（第一次自己設）：");
+  if(!pin||!/^\d{4}$/.test(pin)){alert("PIN 要 4 位數");return;}
+  post({action:"verifyPin",memberId:id,pin:pin},function(r){
+    if(r==="ok"){identity={id:id,pin:pin};profile(id);}
+    else alert("PIN 不對");
+  });
+}
 function profile(id){
   var m=D.members.filter(function(x){return x.id===id;})[0],s=stats(m);
   var h='<button onclick="render()">← 回首頁</button><div class="profile-head">'+(m.photo?'<img class="avatar" src="'+m.photo+'" style="width:84px;height:84px;margin:auto;object-fit:cover">':'<div class="avatar" style="background:'+m.color+';width:84px;height:84px;font-size:34px;margin:auto">'+esc(m.name[0])+"</div>");
@@ -284,9 +294,9 @@ function profile(id){
   h+=ms.length?ms.map(function(x){return '<div class="msg">'+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";}).join(""):'<p class="sub">還沒留言</p>';
   if(id==="yanxin"){var ds2=drinkStats(id);
     h+="<h2>🍺 阿毛酒條</h2><p>目標：一週至少一天不喝（本週不喝 "+ds2.sober+" / 1 天）· 本週已喝 "+ds2.wk+" 手 · 本月 "+ds2.mo+" 手</p>";
-    h+='<div class="form">'+identityFields("dr")+'<input id="drCups" type="number" min="0" max="30" placeholder="今天喝了幾手（沒喝填 0）"><button onclick="logDrink()">記錄酒量</button></div>';
+    h+='<div class="form">'+'<input id="drCups" type="number" min="0" max="30" placeholder="今天喝了幾手（沒喝填 0）"><button onclick="logDrink()">記錄酒量</button></div>';
   }
-  h+="<h2>編輯自我資訊（本人）</h2><div class=\"form\">"+identityFields("pf");
+  h+="<h2>編輯自我資訊（本人）</h2><div class=\"form\">";
   h+='<input id="pfName" maxlength="20" placeholder="暱稱" value="'+esc(m.name)+'">';
   h+='<input id="pfColor" type="color" value="'+esc(m.color)+'">';
   h+='<input id="pfMotto" maxlength="60" placeholder="座右銘" value="'+esc(m.motto||"")+'">';
