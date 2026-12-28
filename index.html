@@ -141,8 +141,8 @@ function render(){
     h+='<div class="task"><h3>🎁 任務出現！</h3><p style="margin:8px 0"><b>'+esc(t.title)+"</b><br>"+esc(t.desc)+'</p><p>獎勵 '+esc(t.points)+" 分 · 截止 "+esc(String(t.deadline).slice(0,10))+"<br>五個人同一個任務，各自完成各自領分！拍照上傳證明，3 人以上按讚算通過。</p>";
     h+='<div class="form">'+identityFields("sub")+'<input type="file" id="subPhoto" accept="image/*"><button onclick="submitTask(\''+t.id+'\')">拍照上傳交任務</button></div>';
     (D.submissions||[]).filter(function(x){return x.taskId===t.id;}).forEach(function(x){
-      var likes=[];try{likes=JSON.parse(x.likes||"[]");}catch(e){}
-      h+='<div class="msg"><b>'+esc(memberName(x.memberId))+'</b> '+(likes.length>=3?'<span class="badge">通過 ✓</span>':'<span class="warn">待按讚 '+likes.length+'/3</span>')+'<br><img src="'+x.photo+'" style="max-width:100%;border-radius:12px;margin:6px 0"><br><button onclick="likeTask(\''+x.id+'\',\''+x.memberId+'\')">👍 按讚 '+likes.length+'</button></div>';
+      var likes=[],dislikes=[];try{likes=JSON.parse(x.likes||"[]");}catch(e){}try{dislikes=JSON.parse(x.dislikes||"[]");}catch(e){}
+      h+='<div class="msg"><b>'+esc(memberName(x.memberId))+'</b> '+(likes.length>=3?'<span class="badge">通過 ✓</span>':'<span class="warn">待按讚 '+likes.length+'/3</span>')+'<br><img src="'+x.photo+'" style="max-width:100%;border-radius:12px;margin:6px 0"><br><button onclick="likeTask(\''+x.id+'\',\''+x.memberId+'\')">👍 按讚 '+likes.length+'</button> <button onclick="dislikeTask(\''+x.id+'\',\''+x.memberId+'\')">👎 倒讚 '+dislikes.length+'</button></div>';
     });
     h+="</div>";
   });
@@ -243,6 +243,19 @@ function likeTask(subId,ownerId){
   if(!pin||!/^\d{4}$/.test(pin)){alert("PIN 要 4 位數");return;}
   post({action:"likeTask",memberId:m.id,pin:pin,subId:subId},function(r){
     if(r==="ok")load();else if(r==="already")alert("你已經讚過了");else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
+  });
+}
+
+function dislikeTask(subId,ownerId){
+  var who=prompt("倒讚要先確認身分。輸入你的名字（阿隆/高婷婷/陳偉倫/周彥辛/梁智勛）：");
+  if(!who)return;
+  var m=D.members.filter(function(x){return x.name===who.trim();})[0];
+  if(!m){alert("找不到這個人");return;}
+  if(m.id===ownerId){alert("不能倒讚自己的");return;}
+  var pin=prompt("輸入你的 4 位數 PIN：");
+  if(!pin||!/^\d{4}$/.test(pin)){alert("PIN 要 4 位數");return;}
+  post({action:"dislikeTask",memberId:m.id,pin:pin,subId:subId},function(r){
+    if(r==="ok")load();else if(r==="already")alert("你已經倒讚過了");else if(r==="badpin")alert("PIN 不對");else alert("失敗："+r);
   });
 }
 function reportAct(key,ownerId){
