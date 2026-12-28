@@ -126,7 +126,7 @@ function render(){
   rows.forEach(function(r,i){
     var m=r.m,s=r.s,msg=latestMsg(m.id);
     h+='<div class="card"><div class="row">'+(m.photo?'<img class="avatar" src="'+m.photo+'" style="object-fit:cover">':'<div class="avatar" style="background:'+m.color+'">'+esc(m.name[0])+"</div>");
-    h+='<span class="rank">'+(i+1)+'</span><button class="namebtn" style="background:'+m.color+'" onclick="profileGate(\''+m.id+'\')">'+esc(m.name)+' ›</button>';
+    h+='<span class="rank">'+(i+1)+'</span><button class="namebtn" style="background:'+m.color+'" onclick="profile(\''+m.id+'\')">'+esc(m.name)+' ›</button>';
     if(s.wk>=m.weeklyGoal)h+='<span class="badge">週達標</span>';
     if(s.mo>=m.weeklyGoal*4)h+='<span class="badge gold">月達標</span>';
     (D.taskDone||[]).filter(function(x){return x.memberId===m.id;}).forEach(function(x){h+='<span class="badge medal" title="'+esc(x.kind||"任務勳章")+'">'+(String(x.kind).indexOf("隱藏")>=0?"🎖️":"🏅")+"</span>";});
@@ -284,28 +284,29 @@ function profileGate(id){
 }
 function profile(id){
   var m=D.members.filter(function(x){return x.id===id;})[0],s=stats(m);
-  var h='<button onclick="render()">← 回首頁</button><div class="profile-head">'+(m.photo?'<img class="avatar" src="'+m.photo+'" style="width:84px;height:84px;margin:auto;object-fit:cover">':'<div class="avatar" style="background:'+m.color+';width:84px;height:84px;font-size:34px;margin:auto">'+esc(m.name[0])+"</div>");
-  h+='<h1 style="color:'+m.color+'">'+esc(m.name)+"</h1>";
+  var h='<button onclick="render()">← 回首頁</button><div class="card"><div class="profile-head">'+(m.photo?'<img class="avatar" src="'+m.photo+'" style="width:84px;height:84px;margin:auto;object-fit:cover">':'<div class="avatar" style="background:'+m.color+';width:84px;height:84px;font-size:34px;margin:auto">'+esc(m.name[0])+"</div>");
+  h+='<h1>'+esc(m.name)+"</h1>";
   if(m.motto)h+='<p>「'+esc(m.motto)+'」</p>';
   if(m.bio)h+='<p class="sub">'+esc(m.bio)+"</p>";
   h+="<p>本週 "+s.wk+"/"+m.weeklyGoal+" · 本月 "+s.mo+"/"+(m.weeklyGoal*4)+" · 本月積分 "+s.pts+"</p></div>";
-  h+="<h2>他的留言</h2>";
-  var ms=D.messages.filter(function(x){return x.memberId===id;}).sort(function(a,b){return a.time<b.time?1:-1;});
-  h+=ms.length?ms.map(function(x){return '<div class="msg">'+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";}).join(""):'<p class="sub">還沒留言</p>';
   if(id==="yanxin"){var ds2=drinkStats(id);
     h+="<h2>🍺 阿毛酒條</h2><p>目標：一週至少一天不喝（本週不喝 "+ds2.sober+" / 1 天）· 本週已喝 "+ds2.wk+" 手 · 本月 "+ds2.mo+" 手</p>";
-    h+='<div class="form">'+'<input id="drCups" type="number" min="0" max="30" placeholder="今天喝了幾手（沒喝填 0）"><button onclick="logDrink()">記錄酒量</button></div>';
+    h+='<div class="form">'+identityFields("dr")+'<input id="drCups" type="number" min="0" max="30" placeholder="今天喝了幾手（沒喝填 0）"><button onclick="logDrink()">記錄酒量</button></div>';
   }
-  h+="<h2>編輯自我資訊（本人）</h2><div class=\"form\">";
+  h+="<h2>編輯自我資訊（本人）</h2><div class=\"form\">"+identityFields("pf");
   h+='<input id="pfName" maxlength="20" placeholder="暱稱" value="'+esc(m.name)+'">';
   h+='<input id="pfColor" type="color" value="'+esc(m.color)+'">';
   h+='<input id="pfMotto" maxlength="60" placeholder="座右銘" value="'+esc(m.motto||"")+'">';
   h+='<textarea id="pfBio" rows="2" maxlength="200" placeholder="自我介紹">'+esc(m.bio||"")+"</textarea>";
   h+='<label>變更照片<input type="file" id="pfPhoto" accept="image/*"></label>';
-  h+='<button onclick="saveProfile(\''+id+'\')">儲存</button></div>';
-  h+="<h2>最近活動</h2>"+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15));
+  h+='<button onclick="saveProfile(\''+id+'\')">儲存</button></div></div>';
+  h+='<div class="tabs"><button id="ptab-msgs" class="on" onclick="ptab(\'msgs\')">💬 留言</button><button id="ptab-acts" onclick="ptab(\'acts\')">🏃 活動</button></div>';
+  var ms=D.messages.filter(function(x){return x.memberId===id;}).sort(function(a,b){return a.time<b.time?1:-1;});
+  h+='<div id="psec-msgs">'+(ms.length?ms.map(function(x){return '<div class="msg">'+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";}).join(""):'<p class="sub">還沒留言</p>')+"</div>";
+  h+='<div id="psec-acts" style="display:none">'+actList(D.activities.filter(function(a){return a.memberId===id;}).sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,15))+"</div>";
   document.getElementById("app").innerHTML=h;window.scrollTo(0,0);
 }
+function ptab(t){["msgs","acts"].forEach(function(x){document.getElementById("psec-"+x).style.display=x===t?"":"none";document.getElementById("ptab-"+x).className=x===t?"on":"";});}
 function saveProfile(id){
   if(!readIdentity("pf"))return;
   if(identity.id!==id){alert("只能編輯自己的頁面");return;}
