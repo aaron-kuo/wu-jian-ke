@@ -15,7 +15,7 @@ button:active{transform:translateY(2px);box-shadow:0 1px 0 #1e2436}
 .card{background:#fffdf4;border:3px solid #1e2436;border-radius:20px;padding:12px 14px;margin-top:12px;box-shadow:0 4px 0 #1e2436}
 .row{display:flex;align-items:center;gap:10px}
 .avatar{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#1e2436;font-size:19px;flex:none;border:2.5px solid #1e2436}
-.name{font-weight:900;font-size:17px;cursor:pointer}
+.name{font-weight:900;font-size:17px;cursor:pointer}.namebtn{font-weight:900;font-size:16px;color:#1e2436;border:2.5px solid #1e2436;border-radius:14px;padding:6px 12px;box-shadow:0 3px 0 #1e2436;cursor:pointer}
 .rank{color:#d97706;font-weight:900}
 .badge.gold{background:#fde68a}.badge.medal{background:#e0e7ff}.badge{background:#bbf7d0;color:#14532d;border:2px solid #1e2436;font-size:11px;font-weight:900;border-radius:9px;padding:2px 7px}
 .bubble{flex:1;background:#f6f1e3;border:2px solid #1e2436;border-radius:14px;padding:5px 10px;font-size:12.5px;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:600}
@@ -126,11 +126,11 @@ function render(){
   rows.forEach(function(r,i){
     var m=r.m,s=r.s,msg=latestMsg(m.id);
     h+='<div class="card"><div class="row">'+(m.photo?'<img class="avatar" src="'+m.photo+'" style="object-fit:cover">':'<div class="avatar" style="background:'+m.color+'">'+esc(m.name[0])+"</div>");
-    h+='<span class="rank">'+(i+1)+'</span><span class="name" style="color:'+m.color+'" onclick="profile(\''+m.id+'\')">'+esc(m.name)+"</span>";
+    h+='<span class="rank">'+(i+1)+'</span><button class="namebtn" style="background:'+m.color+'" onclick="profileGate(\''+m.id+'\')">'+esc(m.name)+' ›</button>';
     if(s.wk>=m.weeklyGoal)h+='<span class="badge">週達標</span>';
     if(s.mo>=m.weeklyGoal*4)h+='<span class="badge gold">月達標</span>';
     (D.taskDone||[]).filter(function(x){return x.memberId===m.id;}).forEach(function(x){h+='<span class="badge medal" title="'+esc(x.kind||"任務勳章")+'">'+(String(x.kind).indexOf("隱藏")>=0?"🎖️":"🏅")+"</span>";});
-    h+='<div class="bubble">「'+esc(msg||m.motto||"還沒留言，第一句幹話等你來講")+'」</div><button onclick="profileGate(\''+m.id+'\')">個人頁 ›</button></div>';
+    h+='<div class="bubble">「'+esc(msg||m.motto||"還沒留言，第一句幹話等你來講")+'」</div></div>';
     h+='<div class="barwrap"><span>週</span>'+bar(s.wk,m.weeklyGoal,m.color,s.wk>=m.weeklyGoal)+'<span class="num">'+s.wk+" / "+m.weeklyGoal+"</span></div>";
     h+='<div class="barwrap"><span>月</span>'+bar(s.mo,m.weeklyGoal*4,m.color,s.mo>=m.weeklyGoal*4)+'<span class="num">'+s.mo+" / "+(m.weeklyGoal*4)+"</span></div>";
     if(m.id==="yanxin"){var ds=drinkStats(m.id);
