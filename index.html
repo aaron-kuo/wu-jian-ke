@@ -72,7 +72,7 @@ function reportCount(a){
 function counted(){
   var out=[];
   D.activities.slice().sort(function(x,y){return x.date<y.date?-1:1;}).forEach(function(a){
-    var need=(String(a.type).indexOf('肌力')>=0||String(a.type).indexOf('力量')>=0)?10:20;if(+a.minutes<need)return;
+    var need=(String(a.type).indexOf('肌力')>=0||String(a.type).indexOf('力量')>=0)?10:20;var tingtingOK=(a.memberId==='tingting'&&(+a.minutes>=20||+a.km>=3));if(+a.minutes<need&&!tingtingOK)return;
     if(reportCount(a)>=3)return;
     var dup=out.some(function(b){return b.memberId===a.memberId&&b.date===a.date&&b.type===a.type&&Math.abs(+b.minutes-+a.minutes)<=2&&Math.abs((+b.km||0)-(+a.km||0))<=0.5;});
     if(dup)return;
@@ -157,7 +157,7 @@ function render(){
     h+='<div class="msg"><b>'+esc(memberName(x.memberId))+"</b> "+esc(x.text)+' <small>'+esc(String(x.time).slice(5,16).replace("T"," "))+"</small></div>";
   });
   h+='</div><div id="sec-wish" style="display:none"><h2>🌠 許願特殊任務</h2>'+wishForm()+'</div>';
-  h+='<p class="sub" style="margin-top:24px">規則：單次滿 20 分鐘計 1 次（肌力訓練滿 10 分鐘計 1 次，下雨天在家練），一天可以多次。積分只算達成：週目標達成 +30、月目標達成 +100、特殊/隱藏任務完成加任務分數；沒達成目標的運動不給分。積分每月歸零。3 人檢舉該次運動作廢。</p>';
+  h+='<p class="sub" style="margin-top:24px">規則：單次滿 20 分鐘計 1 次（肌力訓練滿 10 分鐘計 1 次，下雨天在家練；高婷婷專屬：滿 20 分鐘或 3 公里以上計 1 次），一天可以多次。積分只算達成：週目標達成 +30、月目標達成 +100、特殊/隱藏任務完成加任務分數；沒達成目標的運動不給分。積分每月歸零。3 人檢舉該次運動作廢。</p>';
   document.getElementById("app").innerHTML=h;
 }
 function showTab(name){["rank","acts","msgs","wish"].forEach(function(x){document.getElementById("sec-"+x).style.display=x===name?"":"none";document.getElementById("tab-"+x).className=x===name?"on":"";});}
