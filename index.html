@@ -52,7 +52,7 @@ var TRASH=["不用拚配速，不用拚距離，有動就是贏。", "沙發不�
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function load(){
   var cb="cb"+Date.now();
-  window[cb]=function(data){D=data;render();};
+  window[cb]=function(data){D=data;(D.activities||[]).forEach(function(a){if(String(a.date).indexOf("T")>=0){var t=new Date(a.date);t.setHours(t.getHours()+8);a.date=t.toISOString().slice(0,10);}});render();};
   var s=document.createElement("script");
   s.src=API+"?callback="+cb;
   s.onerror=function(){document.getElementById("app").innerHTML='<div class="err">載入失敗<br><br><button onclick="location.reload()">重試</button></div>';};
